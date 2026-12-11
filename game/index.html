@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TIDECRAFT: Sails of the Salt Archipelago</title>
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <!-- Live ocean canvas stage -->
+    <canvas id="seascape-canvas" width="1280" height="800" aria-label="Tidecraft naval battle stage"></canvas>
+
+    <!-- Persistent top voyage HUD -->
+    <header id="top-bar" class="top-bar hidden">
+      <div class="hud-left">
+        <span class="brand-chip">⚓ TIDECRAFT</span>
+        <div class="stat-pill hp-pill" title="Flagship Hull Integrity">
+          <span class="stat-icon">❤</span>
+          <span id="hud-hp">72 / 72</span>
+        </div>
+        <div class="stat-pill gold-pill" title="Doubloons">
+          <span class="coin-dot" aria-hidden="true">G</span>
+          <span id="hud-gold">65</span>
+        </div>
+        <div class="stat-pill stop-pill" id="hud-stop">STOP 1 / 8 · SALT SHOALS</div>
+      </div>
+      <div class="hud-relics" id="hud-relics" aria-label="Relics"></div>
+      <div class="hud-actions">
+        <button id="btn-deck" class="hud-btn" type="button" title="Inspect Deck [D]">Deck (<span id="hud-deck-count">10</span>)</button>
+        <button id="btn-map" class="hud-btn" type="button" title="Toggle Sea Chart">Chart</button>
+        <button id="btn-help" class="hud-btn" type="button" title="Tactical Guide [H]">Guide</button>
+        <button id="btn-mute" class="hud-btn" type="button" title="Toggle Audio [M]">🔊</button>
+      </div>
+    </header>
+
+    <!-- Title screen -->
+    <section id="screen-title" class="screen-overlay title-screen">
+      <div class="title-card">
+        <div class="title-crest">⚓ NAUTICAL ROGUELIKE DECKBUILDER ⚓</div>
+        <h1 class="game-title">TIDECRAFT</h1>
+        <p class="game-subtitle">Sails of the Salt Archipelago</p>
+        <p class="title-blurb">
+          Command the brigantine <strong>HMS Tidecraft</strong> across eight uncharted sea stops.
+          Shift the living <strong>Tide Gauge</strong> between <em>Ebb</em> and <em>Surge</em>, read enemy broadsides before they strike,
+          and assemble a synergistic deck to sink <strong>The Salt Sovereign</strong>.
+        </p>
+        <div class="title-features">
+          <span>🌊 Shift Tide: Ebb (+Hull) vs Surge (+Dmg)</span>
+          <span>🃏 28 Cards &amp; 10 Maritime Relics</span>
+          <span>🗺 Branching Sea Chart to the Apex Boss</span>
+        </div>
+        <div class="title-actions">
+          <button id="btn-start-run" class="primary-btn" type="button">Set Sail — New Voyage</button>
+          <button id="btn-title-help" class="secondary-btn" type="button">How to Play</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Branching Archipelago Map screen -->
+    <section id="screen-map" class="screen-overlay map-screen hidden">
+      <div class="map-frame">
+        <div class="map-canvas-wrap">
+          <canvas id="map-canvas" width="940" height="680" aria-label="Salt Archipelago branching voyage chart"></canvas>
+        </div>
+        <aside class="map-sidebar">
+          <div class="parchment-panel">
+            <h2 class="panel-heading">Salt Archipelago Chart</h2>
+            <p class="panel-sub" id="map-status-note">Chart your course north toward the Salt Sovereign.</p>
+            <div class="map-legend">
+              <div class="legend-row"><span class="legend-dot" style="background:#d9534f">⚔</span><span><strong>Corsair Waters</strong> — Naval Battle</span></div>
+              <div class="legend-row"><span class="legend-dot" style="background:#c0392b">☠</span><span><strong>Reef Terror</strong> — Elite + Relic</span></div>
+              <div class="legend-row"><span class="legend-dot" style="background:#2a9d8f">?</span><span><strong>Misty Atoll</strong> — Sea Encounter</span></div>
+              <div class="legend-row"><span class="legend-dot" style="background:#d4a017">⚓</span><span><strong>Harbor Market</strong> — Buy &amp; Trim</span></div>
+              <div class="legend-row"><span class="legend-dot" style="background:#e07a5f">🔥</span><span><strong>Driftwood Cove</strong> — Repair / Upgrade</span></div>
+              <div class="legend-row"><span class="legend-dot" style="background:#e9c46a">✦</span><span><strong>Sunken Vault</strong> — Free Relic</span></div>
+              <div class="legend-row"><span class="legend-dot" style="background:#9b2226">♛</span><span><strong>Salt Sovereign</strong> — Final Boss</span></div>
+            </div>
+            <div class="map-hover-box" id="map-hover-box">
+              <strong>Next Stop</strong>
+              <span>Click any pulsing sea node to sail onward.</span>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- Combat HUD overlay -->
+    <section id="screen-combat" class="combat-layer hidden">
+      <!-- Tide Gauge bar -->
+      <div id="tide-bar" class="tide-bar" aria-label="Tide Gauge">
+        <div class="tide-track">
+          <span class="tide-step" data-tide="-2">EBB -2</span>
+          <span class="tide-step" data-tide="-1">EBB -1</span>
+          <span class="tide-step" data-tide="0">SLACK</span>
+          <span class="tide-step" data-tide="1">SURGE +1</span>
+          <span class="tide-step" data-tide="2">KING +2</span>
+        </div>
+        <div class="tide-readout">
+          <strong id="tide-label">SLACK WATER</strong>
+          <span id="tide-bonus">Balanced Current</span>
+        </div>
+      </div>
+
+      <!-- Combat banner toast -->
+      <div id="combat-banner" class="combat-banner hidden"></div>
+
+      <!-- Player ship status plate -->
+      <div id="player-plate" class="unit-plate player-plate">
+        <div class="unit-header">
+          <span class="unit-name">HMS TIDECRAFT</span>
+          <span id="player-block-badge" class="block-badge hidden">🛡 0</span>
+        </div>
+        <div class="hp-bar-track">
+          <div id="player-hp-fill" class="hp-bar-fill player-hp-fill" style="width:100%"></div>
+          <span id="player-hp-text" class="hp-bar-text">72 / 72</span>
+        </div>
+        <div id="player-statuses" class="status-row"></div>
+      </div>
+
+      <!-- Dynamic enemy intent + HP overlays -->
+      <div id="enemy-plates" class="enemy-plates"></div>
+
+      <!-- Bottom Deckbuilder Dock -->
+      <div class="combat-dock">
+        <div class="dock-left">
+          <div class="wind-orb" id="wind-orb" title="Wind Energy — spent to play cards">
+            <span class="wind-value" id="wind-value">3/3</span>
+            <span class="wind-caption">WIND</span>
+          </div>
+          <button id="btn-draw-pile" class="pile-btn draw-pile" type="button" title="Inspect Draw Pile">
+            <span class="pile-count" id="draw-count">5</span>
+            <span class="pile-label">DRAW</span>
+          </button>
+        </div>
+
+        <div id="hand-fan" class="hand-fan" aria-label="Hand of cards"></div>
+
+        <div class="dock-right">
+          <div class="pile-stack">
+            <button id="btn-discard-pile" class="pile-btn discard-pile" type="button" title="Inspect Discard Pile">
+              <span class="pile-count" id="discard-count">0</span>
+              <span class="pile-label">DISCARD</span>
+            </button>
+            <button id="btn-exhaust-pile" class="pile-btn exhaust-pile hidden" type="button" title="Inspect Sunk Cards">
+              <span class="pile-count" id="exhaust-count">0</span>
+              <span class="pile-label">SUNK</span>
+            </button>
+          </div>
+          <button id="btn-end-turn" class="end-turn-btn" type="button">
+            <span class="wheel-icon">☸</span>
+            <span>END TURN</span>
+            <small>[E / Space]</small>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Post-battle Spoils / Card Draft modal -->
+    <section id="screen-rewards" class="screen-overlay modal-screen hidden">
+      <div class="modal-card rewards-modal">
+        <div class="modal-ribbon" id="rewards-ribbon">VICTORY AT SEA</div>
+        <h2 class="modal-title" id="rewards-title">Spoils of the Engagement</h2>
+        <div class="rewards-loot-bar" id="rewards-loot-bar"></div>
+        <p class="modal-sub">Draft <strong>one nautical card</strong> to strengthen your deck, or skip for bonus Doubloons:</p>
+        <div class="draft-cards-row" id="draft-cards-row"></div>
+        <div class="modal-footer">
+          <button id="btn-skip-draft" class="secondary-btn" type="button">Skip Draft (+10 Doubloons)</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Interactive Room Modal (Atoll Event, Harbor Market, Driftwood Cove, Vault) -->
+    <section id="screen-room" class="screen-overlay modal-screen hidden">
+      <div class="modal-card room-modal" id="room-modal-body"></div>
+    </section>
+
+    <!-- Run End Screen (Victory or Sunk) -->
+    <section id="screen-end" class="screen-overlay modal-screen hidden">
+      <div class="modal-card end-modal" id="end-modal-body"></div>
+    </section>
+
+    <!-- Deck / Pile Inspector Modal -->
+    <section id="modal-deck" class="screen-overlay modal-screen hidden">
+      <div class="modal-card deck-modal">
+        <div class="modal-header-row">
+          <h2 id="deck-modal-title">Ship's Deck</h2>
+          <button id="btn-close-deck" class="secondary-btn small-btn" type="button">Close [Esc]</button>
+        </div>
+        <div id="deck-modal-grid" class="deck-modal-grid"></div>
+      </div>
+    </section>
+
+    <!-- Tactical Guide Modal -->
+    <section id="modal-help" class="screen-overlay modal-screen hidden">
+      <div class="modal-card help-modal">
+        <div class="modal-header-row">
+          <h2>Captain's Tactical Guide</h2>
+          <button id="btn-close-help" class="secondary-btn small-btn" type="button">Close [Esc]</button>
+        </div>
+        <div class="help-grid">
+          <div class="help-box">
+            <h3>🌊 The Tide Gauge</h3>
+            <p>Shifting Tide toward <strong>SURGE (+1 / +2)</strong> boosts all Attacks by <strong>+2 / +4 damage</strong> and triggers golden <em>SURGE</em> bonuses.</p>
+            <p>Shifting toward <strong>EBB (-1 / -2)</strong> boosts all Hull Block cards by <strong>+2 / +4 Hull</strong> and unlocks defensive <em>EBB</em> effects.</p>
+          </div>
+          <div class="help-box">
+            <h3>⚔ Reading Enemy Intents</h3>
+            <p>Every enemy displays its exact next action above its hull before it strikes—plan whether to stack Hull in Ebb or burst it down in Surge.</p>
+          </div>
+          <div class="help-box">
+            <h3>💧 Sea Statuses</h3>
+            <p><strong>Brine:</strong> +50% attack damage taken · <strong>Rust:</strong> -25% attack damage dealt · <strong>Bilge:</strong> Leak damage each turn · <strong>Barnacles:</strong> Thorns damage back.</p>
+          </div>
+          <div class="help-box">
+            <h3>⌨ Controls</h3>
+            <p>Click a card (or press <strong>1–9</strong>) to play or aim. Click enemies or press <strong>Tab</strong> to switch targets. Press <strong>E</strong> or <strong>Space</strong> to End Turn. Press <strong>D</strong> to view your deck.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>
