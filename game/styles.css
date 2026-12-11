@@ -49,7 +49,6 @@ html, body {
   display: none !important;
 }
 
-/* ---- TOP PERSISTENT HUD BAR ---- */
 .top-bar {
   position: absolute;
   top: 0;
@@ -163,7 +162,6 @@ html, body {
   transform: translateY(-1px);
 }
 
-/* ---- OVERLAY SCREENS ---- */
 .screen-overlay {
   position: absolute;
   inset: 0;
@@ -173,7 +171,6 @@ html, body {
   justify-content: center;
 }
 
-/* Title Screen */
 .title-screen {
   background: radial-gradient(circle at 50% 42%, rgba(8, 30, 44, 0.35), rgba(4, 15, 24, 0.84));
 }
@@ -283,7 +280,6 @@ html, body {
   font-size: 13px;
 }
 
-/* ---- ARCHIPELAGO MAP SCREEN ---- */
 .map-screen {
   padding-top: 54px;
   background: rgba(5, 18, 28, 0.92);
@@ -387,7 +383,6 @@ html, body {
   font-size: 13px;
 }
 
-/* ---- COMBAT HUD LAYER ---- */
 .combat-layer {
   position: absolute;
   inset: 54px 0 0 0;
@@ -479,7 +474,6 @@ html, body {
   box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
 }
 
-/* Unit Plates & Enemy Intents */
 .unit-plate {
   position: absolute;
   width: 196px;
@@ -647,7 +641,6 @@ html, body {
   color: #f8fafc;
 }
 
-/* ---- BOTTOM DECKBUILDER DOCK ---- */
 .combat-dock {
   position: absolute;
   left: 0;
@@ -787,7 +780,6 @@ html, body {
   opacity: 0.9;
 }
 
-/* ---- FANNED CARD HAND ---- */
 .hand-fan {
   flex: 1 1 auto;
   min-width: 0;
@@ -960,7 +952,6 @@ html, body {
   color: #1d4ed8;
 }
 
-/* ---- MODALS (REWARDS, ROOMS, DECK, HELP, END) ---- */
 .modal-screen {
   background: rgba(4, 15, 24, 0.78);
   backdrop-filter: blur(4px);
@@ -1087,7 +1078,6 @@ html, body {
   color: var(--brass-bright);
 }
 
-/* Room choices (Event / Camp / Shop) */
 .choice-list {
   display: flex;
   flex-direction: column;
@@ -1154,7 +1144,6 @@ html, body {
   margin: 12px 0 18px;
 }
 
-/* Deck Grid */
 .deck-modal-grid {
   display: flex;
   flex-wrap: wrap;

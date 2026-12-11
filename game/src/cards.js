@@ -4,7 +4,6 @@ import { CARD_TARGETS, CARD_TYPES } from './config.js';
 let nextCardInstanceId = 1;
 
 export const CARD_CATALOG = {
-  // ---- STARTER CARDS ----
   deck_cannon: {
     id: 'deck_cannon',
     name: 'Deck Cannon',
@@ -56,7 +55,6 @@ export const CARD_CATALOG = {
     desc: (c) => `Gain ${c.block} Hull. Shift Tide ${c.tideShift}.`,
   },
 
-  // ---- COMMON CARDS ----
   chainshot: {
     id: 'chainshot',
     name: 'Chainshot',
@@ -204,7 +202,6 @@ export const CARD_CATALOG = {
     desc: (c) => `Deal ${c.damage} dmg (${c.comboDamage} if 2+ cards played).`,
   },
 
-  // ---- UNCOMMON CARDS ----
   harpoon_line: {
     id: 'harpoon_line',
     name: 'Harpoon Line',
@@ -336,7 +333,6 @@ export const CARD_CATALOG = {
     desc: (c) => `Gain +${c.keelplate} Hull Block every turn.`,
   },
 
-  // ---- RARE CARDS ----
   powder_keg: {
     id: 'powder_keg',
     name: 'Powder Keg',

@@ -20,7 +20,7 @@ const mapRenderer = createMapChartRenderer(mapCanvas);
 const ui = createGameUI();
 
 const state = {
-  screen: 'TITLE', // TITLE | MAP | COMBAT | REWARDS | ROOM | END
+  screen: 'TITLE',
   run: null,
   combat: null,
   rewards: null,
@@ -190,7 +190,6 @@ function handleCardClick(card, cardEl) {
   }
   const alive = getAliveEnemies(combat);
   if (card.target === CARD_TARGETS.ENEMY && alive.length > 1 && state.armedCardUid !== card.uid) {
-    // First click arms targeting (or clicking again immediately fires at current target)
     state.armedCardUid = card.uid;
     state.hoveredCardRect = cardEl.getBoundingClientRect();
     ui.showBanner(`Aiming ${card.displayName} — click an enemy or click card again to fire!`, 1800);
@@ -586,7 +585,6 @@ function handleRunEnd(victory) {
   body.querySelector('#btn-play-again').addEventListener('click', () => startNewRun());
 }
 
-// ---- MAP CANVAS INTERACTION ----
 function getMapPointerCoords(ev) {
   const rect = mapCanvas.getBoundingClientRect();
   return {
@@ -631,7 +629,6 @@ mapCanvas.addEventListener('click', (ev) => {
   }
 });
 
-// ---- BUTTON & KEYBOARD WIRING ----
 document.getElementById('btn-start-run').addEventListener('click', () => startNewRun());
 document.getElementById('btn-title-help').addEventListener('click', () => ui.els.modalHelp.classList.remove('hidden'));
 document.getElementById('btn-help').addEventListener('click', () => ui.els.modalHelp.classList.remove('hidden'));
@@ -724,12 +721,10 @@ window.addEventListener('keydown', (ev) => {
   }
 });
 
-// ---- DETERMINISTIC SCREENSHOT STAGING (for ?shot=combat|map|draft|boss) ----
 function stageScreenshotScene(shotName, seedVal) {
   startNewRun(seedVal);
   const { run } = state;
 
-  // Progress through a genuine mid-run voyage with curated synergy deck & relics
   run.deck.push(
     createCardInstance('chainshot', true),
     createCardInstance('gale_volley', false),
@@ -741,7 +736,6 @@ function stageScreenshotScene(shotName, seedVal) {
   run.gold = 92;
   run.hp = 61;
 
-  // Walk first 3 stops cleanly on the real map
   let currId = null;
   for (let r = 0; r < 3; r += 1) {
     const nexts = [...getSelectableNodeIds(run.map)];
@@ -786,7 +780,6 @@ function stageScreenshotScene(shotName, seedVal) {
     }
     const bossNode = run.map.rows[7][0];
     enterNode(bossNode.id);
-    // Stage climactic Turn 3 Surge showdown against The Salt Sovereign
     const { combat } = state;
     combat.tide = 2;
     combat.wind = 2;
@@ -797,7 +790,7 @@ function stageScreenshotScene(shotName, seedVal) {
     combat.enemies[0].statuses.brine = 2;
     combat.enemies[0].statuses.bilge = 4;
     combat.enemies[0].intentIndex = 3;
-    combat.enemies[0].intent = combat.enemies[0].intents[3]; // Abyssal Cleave 22!
+    combat.enemies[0].intent = combat.enemies[0].intents[3];
     combat.hand = [
       createCardInstance('tidal_ram', true),
       createCardInstance('gale_volley', false),
@@ -814,7 +807,6 @@ function stageScreenshotScene(shotName, seedVal) {
     return;
   }
 
-  // Default 'combat': iconic mid-archipelago naval duel with 2 distinct enemies & targeting arc
   const nextIds = [...getSelectableNodeIds(run.map)];
   const battleNode = getNodeById(run.map, nextIds[0]);
   battleNode.type = NODE_TYPES.COMBAT;
@@ -847,7 +839,6 @@ function stageScreenshotScene(shotName, seedVal) {
   seascape.spawnFloater(230, 224, '+11 HULL', '#5eead4', false);
 }
 
-// ---- MAIN ANIMATION LOOP ----
 let prevTs = performance.now();
 function tick(now) {
   const dt = Math.min(0.05, (now - prevTs) / 1000);
@@ -867,7 +858,6 @@ function tick(now) {
   requestAnimationFrame(tick);
 }
 
-// Check URL query for optional deterministic screenshot staging
 const params = new URLSearchParams(window.location.search);
 const shotParam = params.get('shot');
 const seedParam = Number(params.get('seed') || 77);

@@ -12,7 +12,6 @@ export function createSeascapeRenderer(canvas) {
   let playerHitFlash = 0;
   let tideGlow = 0;
 
-  // Compute screen positions of player ship and enemy fleet for both rendering and click hit-testing.
   function getLayout(width, height, enemies) {
     const horizonY = height * 0.34;
     const waterLineY = height * 0.51;
@@ -209,7 +208,6 @@ export function createSeascapeRenderer(canvas) {
     ctx.fillStyle = grad;
     ctx.fillRect(0, 0, w, horizonY + 8);
 
-    // Sun / Storm Moon halo
     const orbX = isBoss ? w * 0.56 : w * 0.48;
     const orbY = horizonY - 58;
     const orbGrad = ctx.createRadialGradient(orbX, orbY, 12, orbX, orbY, 150);
@@ -227,7 +225,6 @@ export function createSeascapeRenderer(canvas) {
     ctx.arc(orbX, orbY, 150, 0, Math.PI * 2);
     ctx.fill();
 
-    // Distant Salt Archipelago silhouettes
     ctx.fillStyle = isBoss ? '#22182d' : '#163c4d';
     ctx.beginPath();
     ctx.moveTo(0, horizonY + 4);
@@ -249,7 +246,6 @@ export function createSeascapeRenderer(canvas) {
     ctx.closePath();
     ctx.fill();
 
-    // Distant lighthouse beacon on right crag
     const lhX = w * 0.81;
     const lhY = horizonY - 62;
     ctx.fillStyle = '#f4e7ce';
@@ -259,7 +255,6 @@ export function createSeascapeRenderer(canvas) {
     ctx.arc(lhX, lhY - 16, 3.5 + Math.sin(time * 4) * 1, 0, Math.PI * 2);
     ctx.fill();
 
-    // Sea gulls drifting across sky
     ctx.strokeStyle = 'rgba(248, 250, 252, 0.55)';
     ctx.lineWidth = 1.6;
     for (let i = 0; i < 4; i += 1) {
@@ -292,7 +287,6 @@ export function createSeascapeRenderer(canvas) {
     ctx.fillStyle = seaGrad;
     ctx.fillRect(0, horizonY, w, h - horizonY);
 
-    // Sun reflection shimmer strip
     ctx.fillStyle = isBoss ? 'rgba(251, 146, 60, 0.14)' : 'rgba(254, 240, 138, 0.14)';
     for (let i = 0; i < 7; i += 1) {
       const ry = horizonY + 12 + i * 24;
@@ -300,7 +294,6 @@ export function createSeascapeRenderer(canvas) {
       ctx.fillRect(w * 0.48 - rw * 0.5, ry, rw, 4);
     }
 
-    // Layered animated wave bands
     const waveSpeed = 1.4 + tide * 0.35;
     for (let band = 0; band < 5; band += 1) {
       const baseY = horizonY + 34 + band * 54;
@@ -316,7 +309,6 @@ export function createSeascapeRenderer(canvas) {
       ctx.fillStyle = `rgba(6, 26, 38, ${0.14 + band * 0.06})`;
       ctx.fill();
 
-      // Foam crest line
       ctx.strokeStyle = `rgba(186, 238, 240, ${0.18 + band * 0.05})`;
       ctx.lineWidth = 1.6;
       ctx.beginPath();
@@ -336,7 +328,6 @@ export function createSeascapeRenderer(canvas) {
     ctx.translate(x - playerRecoil * 14, y + bob);
     ctx.rotate(tilt);
 
-    // Shield/Hull block aura
     if (block > 0) {
       const aura = ctx.createRadialGradient(0, -34, 24, 0, -34, 118);
       aura.addColorStop(0, 'rgba(94, 234, 212, 0.06)');
@@ -353,13 +344,11 @@ export function createSeascapeRenderer(canvas) {
       ctx.stroke();
     }
 
-    // Wake foam beneath hull
     ctx.fillStyle = 'rgba(217, 242, 240, 0.36)';
     ctx.beginPath();
     ctx.ellipse(-6, 22, 92, 13, 0, 0, Math.PI * 2);
     ctx.fill();
 
-    // Masts
     ctx.strokeStyle = '#6b4226';
     ctx.lineWidth = 6;
     ctx.beginPath();
@@ -369,7 +358,6 @@ export function createSeascapeRenderer(canvas) {
     ctx.lineTo(22, -142);
     ctx.stroke();
 
-    // Bowsprit
     ctx.strokeStyle = '#7c4d2b';
     ctx.lineWidth = 5;
     ctx.beginPath();
@@ -377,7 +365,6 @@ export function createSeascapeRenderer(canvas) {
     ctx.lineTo(116, -40);
     ctx.stroke();
 
-    // Billowing Mainsail & Fore Sail
     const billow = 12 + Math.sin(time * 2.5) * 3;
     ctx.fillStyle = playerHitFlash > 0.2 ? '#fecdd3' : '#f7edd4';
     ctx.strokeStyle = '#d9a441';
@@ -400,7 +387,6 @@ export function createSeascapeRenderer(canvas) {
     ctx.fill();
     ctx.stroke();
 
-    // Teal Tidecraft Compass Emblem on Mainsail
     ctx.strokeStyle = '#0f766e';
     ctx.lineWidth = 2.4;
     ctx.beginPath();
@@ -415,7 +401,6 @@ export function createSeascapeRenderer(canvas) {
     ctx.closePath();
     ctx.fill();
 
-    // Jib Sail
     ctx.fillStyle = '#efe0be';
     ctx.beginPath();
     ctx.moveTo(25, -124);
@@ -424,7 +409,6 @@ export function createSeascapeRenderer(canvas) {
     ctx.closePath();
     ctx.fill();
 
-    // Pennant Flag (glows gold if Tailwind active)
     ctx.fillStyle = statuses.tailwind > 0 ? '#fbbf24' : '#2dd4bf';
     ctx.beginPath();
     ctx.moveTo(22, -142);
@@ -433,7 +417,6 @@ export function createSeascapeRenderer(canvas) {
     ctx.closePath();
     ctx.fill();
 
-    // Timber Hull
     ctx.fillStyle = playerHitFlash > 0.2 ? '#ef4444' : '#5e341c';
     ctx.beginPath();
     ctx.moveTo(-76, -24);
@@ -445,7 +428,6 @@ export function createSeascapeRenderer(canvas) {
     ctx.closePath();
     ctx.fill();
 
-    // Brass trim stripe & gunports
     ctx.strokeStyle = '#e5b869';
     ctx.lineWidth = 3;
     ctx.beginPath();
@@ -461,7 +443,6 @@ export function createSeascapeRenderer(canvas) {
       ctx.strokeRect(-34 + i * 28, -2, 12, 9);
     }
 
-    // Stern brass lantern
     ctx.fillStyle = '#fde047';
     ctx.beginPath();
     ctx.arc(-74, -28, 5, 0, Math.PI * 2);
@@ -481,7 +462,6 @@ export function createSeascapeRenderer(canvas) {
     ctx.translate(x + lunge, y + bob);
     ctx.scale(scale, scale);
 
-    // Selection targeting ring on water
     if (isSelected) {
       ctx.strokeStyle = '#fbbf24';
       ctx.lineWidth = 3;
@@ -492,7 +472,6 @@ export function createSeascapeRenderer(canvas) {
       ctx.setLineDash([]);
     }
 
-    // Water wake
     ctx.fillStyle = 'rgba(204, 240, 245, 0.28)';
     ctx.beginPath();
     ctx.ellipse(0, 22, 68, 12, 0, 0, Math.PI * 2);
@@ -501,7 +480,6 @@ export function createSeascapeRenderer(canvas) {
     const flash = enemy.hitFlash > 0.15;
 
     if (enemy.sprite === 'sovereign') {
-      // APEX BOSS: THE SALT SOVEREIGN — colossal dreadnought-leviathan
       const aura = ctx.createRadialGradient(0, -48, 20, 0, -48, 125);
       aura.addColorStop(0, 'rgba(251, 146, 60, 0.32)');
       aura.addColorStop(1, 'rgba(155, 34, 38, 0)');
@@ -510,7 +488,6 @@ export function createSeascapeRenderer(canvas) {
       ctx.arc(0, -48, 125, 0, Math.PI * 2);
       ctx.fill();
 
-      // Coral-spired crown masts
       ctx.fillStyle = flash ? '#fff' : '#3b1524';
       ctx.strokeStyle = '#f59e0b';
       ctx.lineWidth = 2.6;
@@ -526,7 +503,6 @@ export function createSeascapeRenderer(canvas) {
       ctx.fill();
       ctx.stroke();
 
-      // Tattered crimson sails
       ctx.fillStyle = flash ? '#fecaca' : '#9b2226';
       ctx.beginPath();
       ctx.moveTo(-36, -98);
@@ -541,7 +517,6 @@ export function createSeascapeRenderer(canvas) {
       ctx.closePath();
       ctx.fill();
 
-      // Armored hull + leviathan jaws prow
       ctx.fillStyle = flash ? '#ef4444' : '#251520';
       ctx.beginPath();
       ctx.moveTo(-88, -18);
@@ -556,7 +531,6 @@ export function createSeascapeRenderer(canvas) {
       ctx.lineWidth = 3;
       ctx.stroke();
 
-      // Glowing sovereign eyes / furnaces
       ctx.fillStyle = '#fde047';
       ctx.beginPath();
       ctx.arc(-44, -2, 6, 0, Math.PI * 2);
@@ -564,7 +538,6 @@ export function createSeascapeRenderer(canvas) {
       ctx.arc(10, 0, 5, 0, Math.PI * 2);
       ctx.fill();
     } else if (enemy.sprite === 'kraken') {
-      // Brine Kraken: bulbous crimson-indigo mantle + curling tentacles
       ctx.strokeStyle = flash ? '#fff' : '#6d28d9';
       ctx.lineWidth = 11;
       ctx.lineCap = 'round';
@@ -588,7 +561,6 @@ export function createSeascapeRenderer(canvas) {
       ctx.arc(10, -26, 6, 0, Math.PI * 2);
       ctx.fill();
     } else if (enemy.sprite === 'snapper') {
-      // Salt Snapper giant armored reef crab
       ctx.fillStyle = flash ? '#fff' : '#b91c1c';
       ctx.strokeStyle = '#fdba74';
       ctx.lineWidth = 2.5;
@@ -597,7 +569,6 @@ export function createSeascapeRenderer(canvas) {
       ctx.closePath();
       ctx.fill();
       ctx.stroke();
-      // Snapping claws
       const pinch = Math.sin(time * 5) * 6;
       ctx.fillStyle = '#ea580c';
       ctx.beginPath();
@@ -606,14 +577,12 @@ export function createSeascapeRenderer(canvas) {
       ctx.beginPath();
       ctx.arc(44, -24 - pinch * 0.4, 14, 0.4, Math.PI * 1.9);
       ctx.fill();
-      // Eye stalks
       ctx.fillStyle = '#fef08a';
       ctx.beginPath();
       ctx.arc(-14, -34, 5, 0, Math.PI * 2);
       ctx.arc(14, -34, 5, 0, Math.PI * 2);
       ctx.fill();
     } else if (enemy.sprite === 'siren') {
-      // Reef Siren swirling vortex spirit
       ctx.strokeStyle = '#5eead4';
       ctx.lineWidth = 3;
       ctx.beginPath();
@@ -632,12 +601,10 @@ export function createSeascapeRenderer(canvas) {
       ctx.arc(8, -52, 4, 0, Math.PI * 2);
       ctx.fill();
     } else {
-      // Raider vessels: sloop, skiff, hulk, ironclad
       const isIron = enemy.sprite === 'ironclad';
       const isHulk = enemy.sprite === 'hulk';
       const isSkiff = enemy.sprite === 'skiff';
 
-      // Mast & Sail
       if (!isIron) {
         ctx.strokeStyle = '#3f2a1d';
         ctx.lineWidth = 5;
@@ -664,18 +631,15 @@ export function createSeascapeRenderer(canvas) {
         ctx.fill();
         ctx.stroke();
 
-        // Emblem on sail
         ctx.fillStyle = isSkiff ? '#bef264' : '#fef3c7';
         ctx.beginPath();
         ctx.arc(-6, -60, 8, 0, Math.PI * 2);
         ctx.fill();
       } else {
-        // Ironclad smokestack + glowing furnace
         ctx.fillStyle = '#334155';
         ctx.fillRect(-16, -78, 22, 54);
         ctx.fillStyle = '#f97316';
         ctx.fillRect(-12, -40, 14, 10);
-        // Steam plume
         ctx.fillStyle = 'rgba(226, 232, 240, 0.35)';
         ctx.beginPath();
         ctx.arc(-2, -92 - Math.sin(time * 3) * 4, 16, 0, Math.PI * 2);
@@ -683,7 +647,6 @@ export function createSeascapeRenderer(canvas) {
         ctx.fill();
       }
 
-      // Hull
       ctx.fillStyle = flash ? '#ef4444' : isIron ? '#334155' : isHulk ? '#3b2c35' : '#3a241a';
       ctx.beginPath();
       ctx.moveTo(-64, -16);
@@ -697,7 +660,6 @@ export function createSeascapeRenderer(canvas) {
       ctx.stroke();
     }
 
-    // Enemy block shield ring
     if (enemy.block > 0) {
       ctx.strokeStyle = 'rgba(125, 211, 252, 0.85)';
       ctx.lineWidth = 3;
@@ -725,7 +687,6 @@ export function createSeascapeRenderer(canvas) {
     ctx.stroke();
     ctx.setLineDash([]);
 
-    // Target reticle
     ctx.strokeStyle = '#fde047';
     ctx.lineWidth = 3;
     ctx.beginPath();
@@ -764,11 +725,9 @@ export function createSeascapeRenderer(canvas) {
         drawEnemyEntity(slot, time, slot.enemy.uid === combat.selectedEnemyUid);
       }
     } else {
-      // Title screen sailing backdrop
       drawPlayerShip(w * 0.5, h * 0.57, time, 0, { tailwind: 1 });
     }
 
-    // Cannonballs in flight
     for (const proj of projectiles) {
       const t = proj.t;
       const x = proj.fromX + (proj.toX - proj.fromX) * t;
@@ -784,7 +743,6 @@ export function createSeascapeRenderer(canvas) {
       ctx.fill();
     }
 
-    // Particles
     for (const p of particles) {
       ctx.globalAlpha = Math.max(0, p.life / p.maxLife);
       ctx.fillStyle = p.color;
@@ -796,7 +754,6 @@ export function createSeascapeRenderer(canvas) {
 
     drawTargetingArrow(aimState);
 
-    // Floating damage / block popups
     for (const f of floaters) {
       const alpha = Math.min(1, f.life / 0.4);
       ctx.save();

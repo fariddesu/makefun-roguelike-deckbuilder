@@ -11,7 +11,7 @@ export function createCombatState(run, enemies, nodeType, rng) {
   const combat = {
     nodeType,
     turn: 0,
-    phase: 'player', // 'player' | 'enemy' | 'victory' | 'defeat'
+    phase: 'player',
     wind: PLAYER_DEFAULTS.baseWind,
     maxWind: PLAYER_DEFAULTS.baseWind,
     tide: 0,
@@ -40,7 +40,6 @@ export function createCombatState(run, enemies, nodeType, rng) {
   const events = [];
   const relics = new Set(run.relics);
 
-  // Combat-start relic hooks
   if (relics.has('barnacle_bell')) {
     combat.playerStatuses.barnacles += 3;
     combat.playerBlock += 5;
@@ -242,7 +241,6 @@ export function playCard(combat, run, cardUid, targetEnemyUid, rng) {
     combat.selectedEnemyUid = targetEnemy.uid;
   }
 
-  // Spend Wind & remove card from hand
   combat.wind -= card.cost;
   combat.hand.splice(idx, 1);
   combat.cardsPlayedThisTurn += 1;
@@ -251,7 +249,6 @@ export function playCard(combat, run, cardUid, targetEnemyUid, rng) {
   const isSurge = combat.tide > 0;
   const isEbb = combat.tide < 0;
 
-  // Gain Block
   if (card.block) {
     const extra = isEbb && card.ebbBonusBlock ? card.ebbBonusBlock : 0;
     const blockAmt = computeCardBlockPreview(combat, card, extra);
@@ -269,14 +266,12 @@ export function playCard(combat, run, cardUid, targetEnemyUid, rng) {
     events.push({ kind: 'block', target: 'player', amount: bonus, label: 'EBB' });
   }
 
-  // Heal
   if (card.heal) {
     const healed = Math.min(run.maxHp - run.hp, card.heal);
     run.hp += healed;
     events.push({ kind: 'heal', amount: healed });
   }
 
-  // Player buffs / powers
   if (card.barnacles) {
     combat.playerStatuses.barnacles += card.barnacles;
     events.push({ kind: 'player_status', status: 'barnacles', amount: card.barnacles });
@@ -298,7 +293,6 @@ export function playCard(combat, run, cardUid, targetEnemyUid, rng) {
     events.push({ kind: 'player_status', status: 'compass', amount: card.compassPower });
   }
 
-  // Damage dealing
   if (card.type === CARD_TYPES.ATTACK) {
     combat.attacksPlayedThisCombat += 1;
     const hits = card.hits || 1;
@@ -324,7 +318,6 @@ export function playCard(combat, run, cardUid, targetEnemyUid, rng) {
       }
     }
 
-    // Stormglass Vial relic trigger (every 3rd attack)
     if (run.relics.includes('stormglass_vial') && combat.attacksPlayedThisCombat % 3 === 0) {
       for (const foe of getAliveEnemies(combat)) {
         dealDamageToEnemy(combat, run, foe, 5, rng, events, false);
@@ -333,7 +326,6 @@ export function playCard(combat, run, cardUid, targetEnemyUid, rng) {
     }
   }
 
-  // Debuffs on enemy/all
   const debuffTargets =
     card.target === CARD_TARGETS.ALL_ENEMIES
       ? getAliveEnemies(combat)
@@ -347,7 +339,6 @@ export function playCard(combat, run, cardUid, targetEnemyUid, rng) {
     if (card.bilge) applyStatusToEnemy(foe, 'bilge', card.bilge, run, events);
   }
 
-  // Wind gain
   if (card.gainWind) {
     combat.wind += card.gainWind;
     events.push({ kind: 'wind', amount: card.gainWind });
@@ -357,7 +348,6 @@ export function playCard(combat, run, cardUid, targetEnemyUid, rng) {
     events.push({ kind: 'wind', amount: card.surgeWind, label: 'SURGE' });
   }
 
-  // Tide shift / invert
   if (card.invertTide) {
     const nextTide = combat.tide === 0 ? 1 : -combat.tide;
     shiftTide(combat, run, nextTide - combat.tide, rng, events);
@@ -365,7 +355,6 @@ export function playCard(combat, run, cardUid, targetEnemyUid, rng) {
     shiftTide(combat, run, card.tideShift, rng, events);
   }
 
-  // Draw cards
   let totalDraw = card.draw || 0;
   if (isSurge && card.surgeDraw) totalDraw += card.surgeDraw;
   if (!combat.firstCardPlayedThisCombat) {
@@ -379,7 +368,6 @@ export function playCard(combat, run, cardUid, targetEnemyUid, rng) {
     drawCards(combat, totalDraw, rng, events);
   }
 
-  // Send card to exhaust (sunk) or discard
   if (card.exhaust || card.type === CARD_TYPES.POWER) {
     combat.exhaustPile.push(card);
   } else {
@@ -402,20 +390,17 @@ export function startPlayerTurn(combat, run, rng, events = []) {
   combat.cardsPlayedThisTurn = 0;
   combat.tideLanternUsedThisTurn = false;
 
-  // Retain block with Coral Anchor, else reset to 0
   if (run.relics.includes('coral_anchor')) {
     combat.playerBlock = Math.min(combat.playerBlock, 8);
   } else {
     combat.playerBlock = 0;
   }
 
-  // Keelplate passive block
   if (combat.playerStatuses.keelplate > 0) {
     combat.playerBlock += combat.playerStatuses.keelplate;
     events.push({ kind: 'block', target: 'player', amount: combat.playerStatuses.keelplate, label: 'Keelplate' });
   }
 
-  // Decay player debuffs at start of turn
   if (combat.playerStatuses.brine > 0) combat.playerStatuses.brine -= 1;
   if (combat.playerStatuses.rust > 0) combat.playerStatuses.rust -= 1;
 
@@ -431,17 +416,14 @@ export function endPlayerTurn(combat, run, rng) {
   if (combat.phase !== 'player') return events;
   combat.phase = 'enemy';
 
-  // Discard remaining hand
   while (combat.hand.length > 0) {
     combat.discardPile.push(combat.hand.pop());
   }
   events.push({ kind: 'turn_end', turn: combat.turn });
 
-  // Enemy turn resolution
   for (const enemy of getAliveEnemies(combat)) {
     enemy.block = 0;
 
-    // Bilge tick before enemy acts
     if (enemy.statuses.bilge > 0) {
       const leak = enemy.statuses.bilge;
       enemy.hp = Math.max(0, enemy.hp - leak);
@@ -494,7 +476,6 @@ export function endPlayerTurn(combat, run, rng) {
       shiftTide(combat, run, intent.tideShift, rng, events);
     }
 
-    // Decay enemy debuffs
     if (enemy.statuses.brine > 0) enemy.statuses.brine -= 1;
     if (enemy.statuses.rust > 0) enemy.statuses.rust -= 1;
 

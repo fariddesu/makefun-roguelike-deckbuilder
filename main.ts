@@ -35,7 +35,7 @@ function handInTidecraft(): void {
 
   try {
     const dossierPayload = buildDossier(OUTPUT_DIR, GATE_CAPS);
-    writeFileSync(join(OUTPUT_DIR, 'dossier.json'), dossierPayload);
+    writeFileSync(join(OUTPUT_DIR, 'dossier.json'), dossierPayload, 'utf8');
   } catch (error) {
     if (error instanceof DossierError) {
       console.error(`TIDECRAFT dossier rejected: ${error.message}`);

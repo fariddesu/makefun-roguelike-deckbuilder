@@ -207,7 +207,6 @@ export function createGameUI() {
   }
 
   function renderCombatHud(combat, run, layout, handlers) {
-    // Tide gauge
     const tideMeta = TIDE_LEVELS[combat.tide] || TIDE_LEVELS[0];
     els.tideLabel.textContent = tideMeta.label;
     els.tideBonus.textContent = tideMeta.bonusText;
@@ -219,7 +218,6 @@ export function createGameUI() {
       }
     });
 
-    // Player plate
     const hpPct = Math.max(0, Math.min(100, (run.hp / run.maxHp) * 100));
     els.playerHpFill.style.width = `${hpPct}%`;
     els.playerHpText.textContent = `${run.hp} / ${run.maxHp}`;
@@ -231,7 +229,6 @@ export function createGameUI() {
     }
     renderStatusChips(els.playerStatuses, combat.playerStatuses);
 
-    // Wind + piles
     els.windValue.textContent = `${combat.wind}/${combat.maxWind}`;
     els.drawCount.textContent = String(combat.drawPile.length);
     els.discardCount.textContent = String(combat.discardPile.length);
@@ -239,7 +236,6 @@ export function createGameUI() {
     els.btnExhaust.classList.toggle('hidden', combat.exhaustPile.length === 0);
     els.btnEndTurn.disabled = combat.phase !== 'player';
 
-    // Enemy intent & stat plates positioned directly around canvas enemy coordinates
     els.enemyPlates.innerHTML = '';
     const canvasRect = layout.canvasRect;
     const scaleX = canvasRect.width / 1280;
@@ -253,7 +249,6 @@ export function createGameUI() {
       anchor.style.left = `${slot.x * scaleX}px`;
       anchor.style.top = `${Math.max(58, (slot.y - (foe.isBoss ? 255 : 196)) * scaleY)}px`;
 
-      // Intent pill
       const intent = foe.intent;
       const pill = document.createElement('div');
       const isDefendOnly = !intent.damage && (intent.block || intent.tailwind || intent.barnacles);
@@ -274,12 +269,10 @@ export function createGameUI() {
       pill.innerHTML = `<span class="intent-main">${parts.join(' · ')}</span><span class="intent-sub">${intent.label}</span>`;
       anchor.appendChild(pill);
 
-      // Spacer so the ship/monster illustration shines cleanly between intent and nameplate!
       const spacer = document.createElement('div');
       spacer.style.height = `${(foe.isBoss ? 186 : 138) * scaleY}px`;
       anchor.appendChild(spacer);
 
-      // Enemy stat card below ship
       const card = document.createElement('div');
       card.className = 'enemy-stat-card';
       const foePct = Math.max(0, Math.min(100, (foe.hp / foe.maxHp) * 100));
@@ -307,7 +300,6 @@ export function createGameUI() {
       els.enemyPlates.appendChild(anchor);
     }
 
-    // Fanned hand of cards
     els.handFan.innerHTML = '';
     els.handFan.classList.toggle('crowded', combat.hand.length >= 6);
     const selectedFoe = combat.enemies.find((e) => e.uid === combat.selectedEnemyUid && e.alive) ?? null;

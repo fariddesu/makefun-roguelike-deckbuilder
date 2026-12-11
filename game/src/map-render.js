@@ -77,7 +77,6 @@ export function createMapChartRenderer(canvas) {
     const w = canvas.width;
     const h = canvas.height;
 
-    // Warm antique sea-chart parchment background
     const bg = ctx.createRadialGradient(w * 0.5, h * 0.5, 60, w * 0.5, h * 0.5, w * 0.68);
     bg.addColorStop(0, '#f5ead2');
     bg.addColorStop(0.68, '#e6d3ae');
@@ -85,7 +84,6 @@ export function createMapChartRenderer(canvas) {
     ctx.fillStyle = bg;
     ctx.fillRect(0, 0, w, h);
 
-    // Subtle nautical rhumb grid
     ctx.strokeStyle = 'rgba(92, 64, 40, 0.12)';
     ctx.lineWidth = 1;
     for (let x = 80; x < w; x += 96) {
@@ -104,7 +102,6 @@ export function createMapChartRenderer(canvas) {
     drawArchipelagoIslands(w, h);
     drawCompassRose(w - 92, h - 92, 42);
 
-    // Chart border frame
     ctx.strokeStyle = 'rgba(72, 48, 28, 0.55)';
     ctx.lineWidth = 3;
     ctx.strokeRect(12, 12, w - 24, h - 24);
@@ -113,7 +110,6 @@ export function createMapChartRenderer(canvas) {
 
     const selectable = getSelectableNodeIds(map);
 
-    // Draw shipping lanes between connected nodes
     for (const node of map.nodes.values()) {
       const from = getNodeCoords(node, w, h);
       for (const nextId of node.next) {
@@ -150,7 +146,6 @@ export function createMapChartRenderer(canvas) {
       }
     }
 
-    // Tier depth guide labels along left edge
     ctx.font = '700 11px system-ui, sans-serif';
     ctx.fillStyle = 'rgba(72, 52, 32, 0.65)';
     ctx.textAlign = 'left';
@@ -160,7 +155,6 @@ export function createMapChartRenderer(canvas) {
       ctx.fillText(`STOP ${r + 1}`, 28, pos.y + 4);
     }
 
-    // Draw node medallions
     const hitList = [];
     for (const node of map.nodes.values()) {
       const pos = getNodeCoords(node, w, h);
@@ -172,7 +166,6 @@ export function createMapChartRenderer(canvas) {
 
       hitList.push({ node, x: pos.x, y: pos.y, radius: radius + 10 });
 
-      // Pulsing halo for selectable nodes
       if (isSelectable) {
         const pulse = 1 + Math.sin(time * 4.5) * 0.11;
         ctx.save();
@@ -184,7 +177,6 @@ export function createMapChartRenderer(canvas) {
         ctx.restore();
       }
 
-      // Medallion body
       ctx.save();
       ctx.beginPath();
       ctx.arc(pos.x, pos.y, radius, 0, Math.PI * 2);
@@ -202,14 +194,12 @@ export function createMapChartRenderer(canvas) {
       ctx.strokeStyle = isCurrent ? '#fde047' : node.type === 'boss' ? '#fde047' : '#3d2817';
       ctx.stroke();
 
-      // Icon glyph
       ctx.font = node.type === 'boss' ? '800 22px system-ui, sans-serif' : '700 16px system-ui, sans-serif';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       ctx.fillStyle = isCurrent || isSelectable || node.cleared || node.type === 'boss' ? '#fffaf0' : '#3d2817';
       ctx.fillText(node.cleared && !isCurrent ? '✓' : meta.icon, pos.x, pos.y + 1);
 
-      // Node short label neatly positioned beside (or right of Boss) so rows never collide
       ctx.font = node.type === 'boss' ? '800 13px Georgia, serif' : '700 11px system-ui, sans-serif';
       const caption = node.type === 'boss' ? 'BOSS: SALT SOVEREIGN' : meta.short.toUpperCase();
       const labelX = pos.x + radius + 10;

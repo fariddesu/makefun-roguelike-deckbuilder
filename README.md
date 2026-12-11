@@ -6,7 +6,7 @@
 
 **TIDECRAFT: Sails of the Salt Archipelago** is an original nautical roguelike deckbuilder built for [make.fun's Make the best roguelike deckbuilder game bounty](https://make.fun/bounty/best-roguelike-deckbuilder-game-20261211-1600).
 
-Command your brass-trimmed brigantine across a branching sea chart of reefs, corsair blockades, harbor markets, driftwood coves, and misty atolls—shifting the living **Tide Gauge** between **Ebb**, **Slack**, and **Surge** to chain cannon broadsides, reef shields, brine hexes, and gale draws against the **Salt Sovereign**.
+Command your brass-trimmed brigantine across a branching sea chart of reefs, corsair blockades, harbor markets, driftwood coves, and misty atolls—shifting the living **Tide Gauge** between **Ebb**, **Slack**, and **Surge** to chain cannon broadsides, reef shields, brine hexes, and gale draws against **The Salt Sovereign**.
 
 ## Play Locally
 
@@ -20,7 +20,7 @@ Then open `http://localhost:8080` in desktop Chrome.
 
 ## Controls
 
-- **Click / Drag Card** or **1–9** — Select and play a card onto your ship or a targeted enemy
+- **Click Card** or **1–9** — Select and play a card onto your ship or a targeted enemy
 - **Tab** — Cycle enemy target
 - **E / Space** — End turn and resolve enemy intents
 - **D** — Inspect full deck / draw / discard piles

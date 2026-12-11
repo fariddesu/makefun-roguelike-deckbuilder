@@ -56,7 +56,6 @@ export function generateArchipelagoMap(rng) {
     rows.push(rowNodes);
   }
 
-  // Connect adjacent rows cleanly without crossing tangles and ensure every node is reachable.
   for (let r = 0; r < rows.length - 1; r += 1) {
     const current = rows[r];
     const upper = rows[r + 1];
@@ -73,7 +72,6 @@ export function generateArchipelagoMap(rng) {
       continue;
     }
 
-    // 3 -> 3 connections: straight lane plus one clean diagonal branch
     for (let c = 0; c < current.length; c += 1) {
       current[c].next.push(upper[c].id);
       if (c === 0 && rng.next() < 0.7) current[c].next.push(upper[1].id);
@@ -84,7 +82,6 @@ export function generateArchipelagoMap(rng) {
       if (c === 2 && rng.next() < 0.7) current[c].next.push(upper[1].id);
     }
 
-    // Deduplicate next lists
     for (const node of current) {
       node.next = [...new Set(node.next)];
     }
